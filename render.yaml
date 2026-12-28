@@ -1,0 +1,27 @@
+databases:
+  - name: taskflow-demo-db
+    databaseName: taskflow_demo
+    user: taskflow_demo_user
+    plan: free
+    region: ohio
+    postgresMajorVersion: 18
+
+services:
+  - type: web
+    name: taskflow-demo
+    runtime: node
+    plan: free
+    region: ohio
+    repo: https://github.com/ruancostaoficial7-jpg/TaskFlow.git
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: taskflow-demo-db
+          property: connectionString
