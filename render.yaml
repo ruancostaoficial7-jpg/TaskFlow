@@ -1,7 +1,7 @@
 databases:
   - name: taskflow-demo-db
-    databaseName: taskflow_demo
-    user: taskflow_demo_user
+    databaseName: taskflow_demo_db_w7im
+    user: taskflow_demo_db_w7im_user
     plan: free
     region: ohio
     postgresMajorVersion: 18
