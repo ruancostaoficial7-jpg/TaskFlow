@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="TaskFlow: organize tarefas, defina prioridades e acompanhe relatórios.">
+  <title>TaskFlow — Gestão de tarefas</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <main id="landing" class="landing" hidden>
+    <section class="hero">
+      <a class="logo" href="/"><span>T</span> TaskFlow</a>
+      <div>
+        <h1>Suas tarefas.<br><em>Mais clareza.</em></h1>
+        <p>Organize o que precisa ser feito, priorize o que importa e acompanhe seu progresso.</p>
+        <ul>
+          <li>Tarefas com prazo, status e prioridade</li>
+          <li>Relatórios do mês, com exportação em PDF</li>
+          <li>Dados separados por conta</li>
+        </ul>
+      </div>
+      <small>Projeto de portfólio</small>
+    </section>
+
+    <section class="access">
+      <div class="card auth">
+        <h2>Acesse sua conta</h2>
+        <div class="tabs">
+          <button type="button" data-mode="login" aria-pressed="true">Entrar</button>
+          <button type="button" data-mode="register" aria-pressed="false">Criar conta</button>
+        </div>
+        <form id="auth-form">
+          <label id="name-field" hidden>Nome<input name="name" autocomplete="name" minlength="2" maxlength="60"></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+          <label>Senha
+            <span class="password">
+              <input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+              <button type="button" id="toggle-password">Mostrar</button>
+            </span>
+          </label>
+          <p class="error" id="auth-error" role="alert"></p>
+          <button class="primary" id="auth-submit">Entrar na minha conta →</button>
+        </form>
+      </div>
+      <footer><a href="/termos">Termos de Uso</a> · <a href="/privacidade">Privacidade e cookies</a></footer>
+    </section>
+  </main>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <a class="logo" href="/"><span>T</span> TaskFlow</a>
+      <nav>
+        <button type="button" data-view="tasks" aria-pressed="true">Tarefas</button>
+        <button type="button" data-view="reports" aria-pressed="false">Relatórios</button>
+      </nav>
+      <div class="user"><span id="user-name"></span><button type="button" id="logout">Sair</button></div>
+    </header>
+
+    <main class="content">
+      <p class="error" id="app-error" role="alert"></p>
+
+      <section id="view-tasks">
+        <div class="head">
+          <h2>Minhas tarefas</h2>
+          <button type="button" class="primary" id="new-task">+ Nova tarefa</button>
+        </div>
+        <div class="stats">
+          <div class="card"><span>Em aberto</span><strong id="s-open">0</strong></div>
+          <div class="card"><span>Alta prioridade</span><strong id="s-high">0</strong></div>
+          <div class="card"><span>Atrasadas</span><strong id="s-late" class="danger">0</strong></div>
+          <div class="card"><span>Concluídas</span><strong id="s-done">0</strong></div>
+        </div>
+        <div class="filters">
+          <input id="f-search" type="search" placeholder="Buscar tarefa" aria-label="Buscar tarefa">
+          <select id="f-status" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option value="pendente">Pendente</option>
+            <option value="andamento">Em andamento</option>
+            <option value="concluida">Concluída</option>
+          </select>
+          <select id="f-priority" aria-label="Filtrar por prioridade">
+            <option value="">Todas as prioridades</option>
+            <option value="alta">Alta</option>
+            <option value="media">Média</option>
+            <option value="baixa">Baixa</option>
+          </select>
+        </div>
+        <ul id="task-list" class="tasks"></ul>
+        <p id="empty" class="empty" hidden></p>
+      </section>
+
+      <section id="view-reports" hidden>
+        <div class="head">
+          <h2>Relatórios</h2>
+          <div class="actions">
+            <input id="r-month" type="month" aria-label="Mês (vazio mostra tudo)">
+            <button type="button" id="r-all">Todo o período</button>
+            <button type="button" class="primary" id="r-print">Exportar PDF</button>
+          </div>
+        </div>
+        <p id="r-period" class="muted"></p>
+        <div class="stats">
+          <div class="card"><span>Total</span><strong id="r-total">0</strong></div>
+          <div class="card"><span>Concluídas</span><strong id="r-done">0</strong></div>
+          <div class="card"><span>Atrasadas</span><strong id="r-late" class="danger">0</strong></div>
+          <div class="card"><span>Taxa de conclusão</span><strong id="r-rate">0%</strong></div>
+        </div>
+        <div class="charts">
+          <div class="card"><h3>Por prioridade</h3><div id="chart-priority"></div></div>
+          <div class="card"><h3>Por status</h3><div id="chart-status"></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="task-dialog">
+    <form id="task-form">
+      <h3 id="dialog-title">Nova tarefa</h3>
+      <label>Título<input name="title" maxlength="120" required></label>
+      <label>Descrição<textarea name="description" rows="3" maxlength="1000"></textarea></label>
+      <div class="row">
+        <label>Prioridade
+          <select name="priority"><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option></select>
+        </label>
+        <label>Status
+          <select name="status"><option value="pendente">Pendente</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select>
+        </label>
+      </div>
+      <label>Prazo<input name="dueDate" type="date" min="2000-01-01" max="2099-12-31"></label>
+      <p class="error" id="task-error" role="alert"></p>
+      <div class="actions end">
+        <button type="button" id="cancel-task">Cancelar</button>
+        <button class="primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
