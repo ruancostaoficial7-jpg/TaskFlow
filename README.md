@@ -1,49 +1,41 @@
-# TaskFlow — Gestão de tarefas
+# TaskFlow
 
-Aplicação web com cadastro, login, tarefas com prioridade e prazo, e relatórios com exportação em PDF.
+Aplicação web para organizar tarefas com conta individual, prioridades, prazos, filtros e relatórios.
 
 ## Tecnologias
-- Frontend: HTML, CSS e JavaScript puro (`public/`)
-- API: Node.js + Express (`api/`)
-- Banco: PostgreSQL com Row Level Security (localmente, PGlite, sem instalar nada)
+- Frontend: HTML, CSS e JavaScript
+- API: Node.js 20+ e Express
+- Banco: PostgreSQL em produção; PGlite para desenvolvimento local
+- Segurança: hash de senha com scrypt, sessão em cookie HttpOnly, proteção CSRF, consultas parametrizadas e Row Level Security nas tarefas.
 
-## Rodar no computador
-Precisa do Node.js 20 ou mais novo.
-
+## Executar localmente
 ```bash
 npm install
 npm start
-```
+``
+Abra http://localhost:3000. Sem DATABASE_URL, o projeto usa PGlite e grava os dados em ./data.
 
-Abra http://localhost:3000. Os dados ficam na pasta `data/`.
-
+## Testes
 ```bash
-npm test        # testes de login, isolamento entre usuários e relatórios
-npm audit       # procura vulnerabilidades conhecidas nas dependências
-```
+npm test
+npm audit
+``
 
-## Publicar no Render
-1. Envie o projeto para um repositório no GitHub.
-2. No Render, crie um banco **PostgreSQL** (confira os limites e o prazo do plano gratuito).
-3. Crie um **Web Service** ligado ao repositório:
-   - Build command: `npm install`
-   - Start command: `npm start`
-   - Variáveis: `NODE_ENV=production` e `DATABASE_URL` (a "Internal Database URL" do banco)
+## Deploy no Render
+Crie um PostgreSQL e um Web Service ligado ao repositório:
+- Build command: `npm install`
+- Start command: `npm start`
+- Runtime: Node
+- Environment: `NODE_ENV=production`
+- Environment: `DATABASE_URL` com a Internal Database URL do PostgreSQL.
 
-As tabelas são criadas sozinhas na primeira inicialização.
+O serviço precisa de um banco PostgreSQL persistente. O processo valida que o usuário do banco não tenha privilégios SUPERUSER nem BYPASSRLS, para que a política de isolamento das tarefas seja efetiva.
 
-## Segurança
-| Risco | Proteção |
-|---|---|
-| Ver dados de outra pessoa | RLS na tabela de tarefas, forçado também para o dono da tabela |
-| SQL injection | Todas as consultas usam parâmetros |
-| XSS | Texto inserido com `textContent` e Content-Security-Policy |
-| CSRF | Cookie `SameSite=Strict` e cabeçalho obrigatório |
-| Roubo de senha | Hash `scrypt` com salt |
-| Roubo de sessão | Cookie `HttpOnly`; no banco fica só o hash do token |
-| Força bruta | Limite de tentativas de login e cadastro por IP |
+## Rotas
+- `GET /api/health` — verificação de saúde
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- `GET/POST /api/tasks`, `PUT/DELETE /api/tasks/:id`
+- `GET /api/reports?month=AAAA-MM`
 
-O RLS cobre as tarefas. As tabelas de usuários e sessões são acessadas apenas pelo código de autenticação.
-
-## O que ainda falta
-Recuperação de senha, confirmação de e-mail e exclusão de conta pela própria pessoa.
+## Limitações conhecidas
+Recuperação de senha, confirmação de e-mail e exclusão de conta pelo usuário ainda não estão implementadas. Não use o projeto para armazenar informações confidenciais ou financeiras sensíveis.
